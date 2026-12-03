@@ -1,0 +1,165 @@
+<section class="app-container flex flex-col gap-6">
+	<dialog
+		#filtersDialog
+		class="app-dialog"
+		aria-labelledby="orders-filters-title"
+		(click)="onDialogClick($event)"
+	>
+		<div class="flex flex-col gap-4">
+			<div class="flex items-center justify-between gap-3">
+				<h2
+					id="orders-filters-title"
+					class="text-lg font-semibold text-[var(--c-text-strong)]"
+					translate
+				>
+					Показати
+				</h2>
+				<button
+					class="app-btn app-btn--small"
+					type="button"
+					[attr.aria-label]="'Закрити' | t"
+					(click)="closeFilters()"
+				>
+					<span class="material-symbols-outlined" aria-hidden="true">close</span>
+				</button>
+			</div>
+			<fieldset class="app-tags">
+				<legend class="sr-only" translate>Статус замовлень</legend>
+				@for (item of filters(); track item.value) {
+					<label class="app-tag">
+						<input
+							type="radio"
+							name="orders-filter"
+							[value]="item.value"
+							[checked]="filter() === item.value"
+							(change)="setFilter(item.value)"
+						/>
+						<span>{{ item.label | t }} ({{ item.count }})</span>
+					</label>
+				}
+			</fieldset>
+		</div>
+	</dialog>
+
+	@if (filter() !== 'active') {
+		<p class="flex flex-wrap items-center gap-2 text-sm">
+			<span class="text-[var(--c-text-muted)]" translate>Фільтр:</span>
+			<span class="font-medium text-[var(--c-text-strong)]"
+				>{{ currentFilter()?.label ?? '' | t }} ({{ currentFilter()?.count ?? 0 }})</span
+			>
+			<button
+				class="app-btn app-btn--small"
+				type="button"
+				(click)="setFilter('active')"
+				translate
+			>
+				Скинути
+			</button>
+		</p>
+	}
+
+	@if (failed()) {
+		<p class="app-field__error" role="alert" translate>Не вдалося змінити статус.</p>
+	}
+
+	@if (orders.loading()) {
+		<p class="" translate>Завантаження…</p>
+	} @else if (orders.error()) {
+		<p class="app-field__error" role="alert" translate>
+			Не вдалося завантажити замовлення. Перевірте, що правила Firestore задеплоєно (npm run
+			rules).
+		</p>
+	} @else if (!list().length) {
+		<p class="app-card" translate>Замовлень немає.</p>
+	} @else {
+		<ul class="grid gap-4 lg:grid-cols-2">
+			@for (order of list(); track order._id) {
+				<li class="app-card flex flex-col gap-3">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<p class="font-semibold text-[var(--c-text-strong)]">
+							№ {{ order._id.slice(-6).toUpperCase() }}
+							@if (order.createdAt) {
+								<span class="text-sm font-normal text-[var(--c-text-muted)]">
+									{{ order.createdAt | date: 'dd.MM.yyyy HH:mm' }}
+								</span>
+							}
+						</p>
+					</div>
+
+					<fieldset class="app-tags">
+						<legend class="sr-only" translate>Статус</legend>
+						@for (status of statuses; track status) {
+							<label class="app-tag">
+								<input
+									type="radio"
+									[name]="'order-status-' + order._id"
+									[value]="status"
+									[checked]="order.status === status"
+									(change)="setStatus(order, status, $event)"
+								/>
+								<span>{{ statusLabels[status] | t }}</span>
+							</label>
+						}
+					</fieldset>
+
+					<div class="text-sm">
+						<p class="font-medium text-[var(--c-text-strong)]">{{ order.name }}</p>
+						<p>
+							<a class="underline" [href]="'tel:' + order.phone">{{ order.phone }}</a>
+							·
+							<a class="underline" [href]="'mailto:' + order.email">{{
+								order.email
+							}}</a>
+						</p>
+						<p>
+							{{ 'Дата' | t }}: {{ order.date | date: 'dd.MM.yyyy' }},
+							{{ deliveryLabels[order.delivery] | t }}
+						</p>
+					</div>
+
+					<ul class="flex flex-col gap-2 border-t border-[var(--c-border)] pt-3 text-sm">
+						@for (item of order.items; track $index) {
+							<li class="flex justify-between gap-3">
+								<span>
+									<span class="text-[var(--c-text-strong)]">
+										{{ item.name }},
+										{{ item.quantity | number: '1.0-2' }}
+										{{ unitLabels[item.unit] | t }}
+									</span>
+									@if (item.name !== item.shapeName) {
+										<span class="block text-xs text-[var(--c-text-muted)]"
+											>{{ 'Форма' | t }}: {{ item.shapeName }}</span
+										>
+									}
+									@if (item.fillingName) {
+										<span class="block text-xs text-[var(--c-text-muted)]"
+											>{{ 'Начинка' | t }}: {{ item.fillingName }}</span
+										>
+									}
+								</span>
+								<span class="whitespace-nowrap"
+									>{{ item.total | number: '1.0-2' }} ₴</span
+								>
+							</li>
+						}
+					</ul>
+
+					@if (order.comment) {
+						<p
+							class="whitespace-pre-line rounded-[var(--radius)] bg-[var(--c-bg-primary)] p-3 text-sm"
+						>
+							{{ order.comment }}
+						</p>
+					}
+
+					<p
+						class="mt-auto flex justify-between text-base font-semibold text-[var(--c-text-strong)]"
+					>
+						<span translate>Разом (орієнтовно)</span>
+						<span>{{ order.total | number: '1.0-2' }} ₴</span>
+					</p>
+				</li>
+			}
+		</ul>
+	}
+</section>

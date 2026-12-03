@@ -1,0 +1,33 @@
+{
+	"_id": "",
+	"name": "Potier Cake",
+	"title": "Potier Cake: торти та десерти на замовлення",
+	"description": "Торти та десерти ручної роботи на замовлення. Оберіть форму й начинку, і одразу побачите ціну.",
+	"image": "/seo/home.jpg",
+	"logo": "/logo.png",
+	"siteUrl": "https://potiercake.itkamianets.com",
+	"locale": "uk_UA",
+	"defaultSeo": {
+		"twitterCard": "summary_large_image"
+	},
+	"pageSeo": {
+		"/menu": { "image": "/seo/menu.jpg" },
+		"/cart": { "image": "/seo/cart.jpg" },
+		"/news": { "image": "/seo/news.jpg" },
+		"/wishes": { "image": "/seo/wishes.jpg" },
+		"/sign": { "image": "/seo/sign.jpg" },
+		"/profile": { "image": "/seo/profile.jpg" },
+		"/orders": { "image": "/seo/orders.jpg" },
+		"/admin/orders": { "image": "/seo/admin-orders.jpg" },
+		"/admin/menu": { "image": "/seo/admin-menu.jpg" },
+		"/admin/articles": { "image": "/seo/admin-articles.jpg" },
+		"/admin/wishes": { "image": "/seo/admin-wishes.jpg" },
+		"/404": { "image": "/seo/not-found.jpg" }
+	},
+	"structuredData": {
+		"type": "Bakery",
+		"addressLocality": "Кам’янець-Подільський",
+		"addressCountry": "UA",
+		"sameAs": ["https://www.instagram.com/potiercake/"]
+	}
+}

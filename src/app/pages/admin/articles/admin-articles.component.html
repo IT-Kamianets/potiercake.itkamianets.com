@@ -1,0 +1,48 @@
+<section class="app-container flex flex-col gap-3 !pt-3">
+	@if (!articles.hasValue() && !articles.error()) {
+		<p translate>Завантаження…</p>
+	} @else if (articles.error()) {
+		<p class="app-field__error" role="alert" translate>Не вдалося завантажити новини.</p>
+	} @else if (!list().length) {
+		<p class="app-card text-sm" translate>Новин ще немає.</p>
+	} @else {
+		<ul class="app-card flex flex-col !py-2">
+			@for (article of list(); track article._id; let first = $first) {
+				<li
+					class="flex items-center justify-between gap-3 border-[var(--c-border)] py-3"
+					[class.border-t]="!first"
+				>
+					<div class="min-w-0">
+						<p class="truncate font-medium text-[var(--c-text-strong)]">
+							{{ article.title }}
+						</p>
+						<p class="text-xs text-[var(--c-text-muted)]">
+							{{ article.date | date: 'dd.MM.yyyy' }} ·
+							{{ (article.published ? 'Опубліковано' : 'Чернетка') | t }}
+						</p>
+					</div>
+					<span class="inline-flex shrink-0 gap-1">
+						<button
+							class="app-icon-btn"
+							type="button"
+							[attr.aria-label]="'Змінити' | t"
+							[title]="'Змінити' | t"
+							(click)="edit(article)"
+						>
+							<span class="material-symbols-outlined" aria-hidden="true">edit</span>
+						</button>
+						<button
+							class="app-icon-btn app-icon-btn--danger"
+							type="button"
+							[attr.aria-label]="'Видалити' | t"
+							[title]="'Видалити' | t"
+							(click)="remove(article)"
+						>
+							<span class="material-symbols-outlined" aria-hidden="true">delete</span>
+						</button>
+					</span>
+				</li>
+			}
+		</ul>
+	}
+</section>

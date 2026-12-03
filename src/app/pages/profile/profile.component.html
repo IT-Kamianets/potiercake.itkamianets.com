@@ -1,0 +1,78 @@
+<section class="app-container max-w-2xl">
+	@if (auth.user(); as user) {
+		<div class="app-card flex items-center gap-4">
+			@if (user.photoUrl) {
+				<img
+					class="h-14 w-14 rounded-full object-cover"
+					[src]="user.photoUrl"
+					[alt]="user.name"
+					width="56"
+					height="56"
+					referrerpolicy="no-referrer"
+				/>
+			}
+			<div class="min-w-0">
+				<p class="font-semibold text-[var(--c-text-strong)]">{{ user.name }}</p>
+				<p class="truncate text-sm">{{ user.email }}</p>
+			</div>
+		</div>
+
+		<form class="app-card mt-4 flex flex-col gap-4" novalidate (submit)="save($event)">
+			<h2 class="text-lg font-semibold text-[var(--c-text-strong)]" translate>
+				Контактні дані
+			</h2>
+			<p class="text-sm" translate>
+				Ми використовуємо їх, щоб звʼязатися щодо ваших замовлень.
+			</p>
+
+			<label class="app-field">
+				<span translate>Імʼя</span>
+				<input type="text" autocomplete="name" [formField]="profileForm.name" />
+				@if (profileForm.name().touched() && profileForm.name().invalid()) {
+					<span class="app-field__error" translate>Вкажіть імʼя</span>
+				}
+			</label>
+
+			<label class="app-field">
+				<span translate>Телефон</span>
+				<input
+					type="tel"
+					autocomplete="tel"
+					placeholder="+380"
+					[formField]="profileForm.phone"
+				/>
+				@if (profileForm.phone().touched() && profileForm.phone().invalid()) {
+					<span class="app-field__error" translate>Вкажіть телефон</span>
+				}
+			</label>
+
+			<div class="flex flex-wrap items-center gap-3">
+				<button
+					class="app-btn app-btn--primary"
+					type="submit"
+					[disabled]="profileForm().submitting()"
+				>
+					<span translate>Зберегти</span>
+				</button>
+				@if (saved()) {
+					<span class="text-sm" role="status" translate>Збережено</span>
+				}
+				@if (failed()) {
+					<span class="app-field__error" role="alert" translate
+						>Не вдалося зберегти. Спробуйте ще раз.</span
+					>
+				}
+			</div>
+		</form>
+
+		<div class="mt-4">
+			<app-preferences />
+		</div>
+
+		<button class="app-btn app-btn--danger mt-4" type="button" (click)="signOut()">
+			<span translate>Вийти</span>
+		</button>
+	} @else {
+		<p class="mt-6" translate>Завантаження…</p>
+	}
+</section>

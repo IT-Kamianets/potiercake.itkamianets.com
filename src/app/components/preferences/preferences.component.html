@@ -1,0 +1,45 @@
+<div class="app-card flex flex-col gap-4 text-left">
+	<fieldset>
+		<legend class="text-sm font-semibold text-[var(--c-text-strong)]" translate>Мова</legend>
+		<div class="mt-2 flex gap-2">
+			@for (language of languages(); track language.code) {
+				<button
+					class="app-btn app-btn--small flex-1"
+					[class.app-btn--primary]="language.code === activeLanguage()"
+					type="button"
+					[attr.aria-pressed]="language.code === activeLanguage()"
+					(click)="setLanguage(language.code)"
+				>
+					<img
+						class="h-4 w-6 rounded-[3px] object-cover"
+						alt=""
+						[ngSrc]="language.flagSrc"
+						width="24"
+						height="16"
+					/>
+					{{ language.nativeName }}
+				</button>
+			}
+		</div>
+	</fieldset>
+
+	<fieldset>
+		<legend class="text-sm font-semibold text-[var(--c-text-strong)]" translate>Тема</legend>
+		<div class="mt-2 flex gap-2">
+			@for (item of modes; track item.value) {
+				<button
+					class="app-btn app-btn--small flex-1"
+					[class.app-btn--primary]="item.value === mode()"
+					type="button"
+					[attr.aria-pressed]="item.value === mode()"
+					(click)="setMode(item.value)"
+				>
+					<span class="material-symbols-outlined text-[18px]" aria-hidden="true">{{
+						item.icon
+					}}</span>
+					<span [translate]="item.label">{{ item.label }}</span>
+				</button>
+			}
+		</div>
+	</fieldset>
+</div>

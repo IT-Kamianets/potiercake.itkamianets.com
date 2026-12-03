@@ -1,0 +1,132 @@
+<section class="hero landing-wrap" aria-labelledby="landing-title">
+	<div class="hero-copy">
+		<p class="mb-4 text-sm font-semibold" translate>Кам’янець-Подільський</p>
+		<h1 id="landing-title">
+			<span translate>Торти та десерти</span> <em translate>на замовлення</em>
+		</h1>
+		<p class="hero-description mt-6 max-w-[42ch]" translate>
+			Готові десерти з меню або торт із вашою начинкою. Вартість видно одразу.
+		</p>
+		<a class="app-btn app-btn--primary landing-action mt-8" routerLink="/menu">
+			<span translate>Переглянути меню</span>
+		</a>
+	</div>
+	<figure class="hero-photo relative overflow-hidden">
+		<img
+			ngSrc="/bakery/landing-cake.webp"
+			fill
+			priority
+			sizes="(max-width: 720px) 90vw, 46vw"
+			class="object-cover object-[50%_58%]"
+			[alt]="'Кремовий торт з інжиром та ожиною' | t"
+		/>
+	</figure>
+</section>
+
+<section class="order-options" aria-labelledby="options-title">
+	<div class="landing-wrap">
+		<h2 id="options-title" class="section-title" translate>Оберіть свій десерт</h2>
+		<div class="mt-6 grid gap-6 sm:grid-cols-2">
+			<article class="option-card flex flex-col items-start gap-2">
+				<h3 class="text-xl font-semibold text-[var(--c-text-strong)]" translate>
+					Десерти з меню
+				</h3>
+				<p translate>Перегляньте торти й десерти з уже підібраними начинками.</p>
+				<a class="option-link theme-focus mt-auto" routerLink="/menu">
+					<span translate>До меню</span>
+					<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+				</a>
+			</article>
+			<article class="option-card flex flex-col items-start gap-2">
+				<h3 class="text-xl font-semibold text-[var(--c-text-strong)]" translate>
+					Торт за вашим смаком
+				</h3>
+				<p translate>Оберіть форму, начинку й вагу.</p>
+				<a class="option-link theme-focus mt-auto" routerLink="/cart">
+					<span translate>Зібрати свій десерт</span>
+					<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+				</a>
+			</article>
+		</div>
+	</div>
+</section>
+
+<section class="landing-wrap py-12 lg:py-[72px]" aria-labelledby="steps-title">
+	<h2 id="steps-title" class="section-title" translate>Як замовити торт</h2>
+	<ol class="order-steps" role="list">
+		@for (step of steps; track step.title) {
+			<li>
+				<h3
+					class="my-2 text-xl font-semibold text-[var(--c-text-strong)]"
+					[translate]="step.title"
+				>
+					{{ step.title }}
+				</h3>
+				<p [translate]="step.text">{{ step.text }}</p>
+			</li>
+		}
+	</ol>
+</section>
+
+<section id="promos" class="landing-wrap mb-12 scroll-mt-24 lg:mb-16">
+	@if (promos.length) {
+		<h2 class="section-title" translate>Акції та пропозиції</h2>
+		<div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+			@for (promo of promos; track promo.title) {
+				<article class="option-card flex flex-col gap-3">
+					@if (promo.image) {
+						<img
+							class="aspect-[4/3] w-full rounded-[var(--radius)] object-cover"
+							[src]="promo.image"
+							[alt]="promo.title"
+							loading="lazy"
+						/>
+					}
+					<h3 class="text-xl font-semibold text-[var(--c-text-strong)]">
+						{{ promo.title }}
+					</h3>
+					<p>{{ promo.text }}</p>
+					@if (promo.link; as link) {
+						@if (isExternal(link)) {
+							<a
+								class="option-link theme-focus mt-auto self-start"
+								[href]="link"
+								target="_blank"
+								rel="noopener"
+							>
+								{{ promo.linkLabel || ('Детальніше' | t) }}
+							</a>
+						} @else {
+							<a
+								class="option-link theme-focus mt-auto self-start"
+								[routerLink]="link"
+							>
+								{{ promo.linkLabel || ('Детальніше' | t) }}
+							</a>
+						}
+					}
+				</article>
+			}
+		</div>
+	}
+	<div
+		class="portfolio flex flex-wrap items-center justify-between gap-6"
+		[class.mt-6]="promos.length"
+	>
+		<div>
+			<h2 class="section-title portfolio-title" translate>Наші роботи й новинки</h2>
+			<p class="mt-2 max-w-[58ch]" translate>
+				Торти, десерти й кенді-бари в нашому портфоліо. З питань співпраці з кав’ярнями
+				пишіть у директ.
+			</p>
+		</div>
+		<a
+			class="app-btn app-btn--primary landing-action"
+			[href]="instagramUrl"
+			target="_blank"
+			rel="noopener"
+		>
+			<span translate>Дивитися в Instagram</span>
+		</a>
+	</div>
+</section>

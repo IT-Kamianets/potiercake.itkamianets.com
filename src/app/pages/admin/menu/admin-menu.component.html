@@ -1,0 +1,293 @@
+<section class="app-container flex flex-col gap-3 !pt-3">
+	<!-- One compact row; scrolls sideways on narrow screens instead of wrapping. -->
+	<fieldset class="app-tags !flex-nowrap overflow-x-auto" [attr.aria-label]="'Розділ меню' | t">
+		@for (item of tabs; track item.id) {
+			<label class="app-tag shrink-0">
+				<input
+					type="radio"
+					name="admin-menu-tab"
+					[value]="item.id"
+					[checked]="tab() === item.id"
+					(change)="selectTab(item.id)"
+				/>
+				<span>{{ item.label | t }} ({{ counts()[item.id] }})</span>
+			</label>
+		}
+	</fieldset>
+
+	<!-- Edit and delete icon buttons, shared by every row. -->
+	<ng-template #rowActions let-up="up" let-edit="edit" let-remove="remove">
+		<span class="inline-flex gap-1">
+			<button
+				class="app-icon-btn"
+				type="button"
+				[attr.aria-label]="'Перемістити вище' | t"
+				[title]="'Перемістити вище' | t"
+				[disabled]="!up || moving()"
+				(click)="up()"
+			>
+				<span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
+			</button>
+			<button
+				class="app-icon-btn"
+				type="button"
+				[attr.aria-label]="'Змінити' | t"
+				[title]="'Змінити' | t"
+				(click)="edit()"
+			>
+				<span class="material-symbols-outlined" aria-hidden="true">edit</span>
+			</button>
+			<button
+				class="app-icon-btn app-icon-btn--danger"
+				type="button"
+				[attr.aria-label]="'Видалити' | t"
+				[title]="'Видалити' | t"
+				(click)="remove()"
+			>
+				<span class="material-symbols-outlined" aria-hidden="true">delete</span>
+			</button>
+		</span>
+	</ng-template>
+
+	@if (!catalog.hasValue() && !catalog.error()) {
+		<p translate>Завантаження…</p>
+	} @else if (catalog.error()) {
+		<p class="app-field__error" role="alert" translate>Не вдалося завантажити меню.</p>
+	} @else {
+		<div class="app-card overflow-x-auto">
+			@switch (tab()) {
+				@case ('categories') {
+					@if (!categories().length) {
+						<p class="text-sm" translate>
+							Категорій ще немає. Без категорії все показується в розділі «Інше».
+						</p>
+					} @else {
+						<table class="w-full table-fixed text-left text-sm">
+							<thead class="text-[var(--c-text-muted)]">
+								<tr>
+									<th class="truncate py-2 pr-3" translate>Назва</th>
+									<th class="w-[7.5rem] py-2">
+										<span class="sr-only" translate>Дії</span>
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								@for (
+									category of categories();
+									track category._id;
+									let i = $index
+								) {
+									<tr class="border-t border-[var(--c-border)]">
+										<td
+											class="py-2 pr-3 font-medium text-[var(--c-text-strong)]"
+										>
+											{{ category.name }}
+										</td>
+										<td class="py-2 text-right whitespace-nowrap">
+											<ng-container
+												[ngTemplateOutlet]="rowActions"
+												[ngTemplateOutletContext]="{
+													up: i
+														? () =>
+																moveUp(
+																	'categories',
+																	categories(),
+																	i
+																)
+														: null,
+													edit: () => editCategory(category),
+													remove: () => deleteCategory(category),
+												}"
+											/>
+										</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					}
+				}
+
+				@case ('products') {
+					@if (!shapes().length || !fillings().length) {
+						<p class="text-sm" translate>
+							Спершу додайте хоча б одну форму та одну начинку.
+						</p>
+					} @else if (!productRows().length) {
+						<p class="text-sm" translate>Продуктів ще немає.</p>
+					} @else {
+						<table class="w-full table-fixed text-left text-sm">
+							<thead class="text-[var(--c-text-muted)]">
+								<tr>
+									<th class="truncate py-2 pr-3" translate>Назва</th>
+									<th class="truncate py-2 pr-3" translate>Категорія</th>
+									<th class="truncate py-2 pr-3" translate>Форма і начинка</th>
+									<th class="truncate py-2 pr-3" translate>Ціна</th>
+									<th class="w-[7.5rem] py-2">
+										<span class="sr-only" translate>Дії</span>
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								@for (row of productRows(); track row.product._id; let i = $index) {
+									<tr
+										class="border-t border-[var(--c-border)]"
+										[class.opacity-60]="!row.visible"
+									>
+										<td
+											class="py-2 pr-3 font-medium text-[var(--c-text-strong)]"
+										>
+											{{ row.name | t }}
+											@if (!row.visible) {
+												<span
+													class="block text-xs font-normal text-[var(--c-text-muted)]"
+													translate
+													>не в меню</span
+												>
+											}
+										</td>
+										<td class="py-2 pr-3">{{ row.category | t }}</td>
+										<td class="py-2 pr-3">
+											{{ row.shape }}
+											<span
+												class="block text-xs text-[var(--c-text-muted)]"
+												>{{ row.filling }}</span
+											>
+										</td>
+										<td class="py-2 pr-3 whitespace-nowrap">
+											@if (row.price !== null) {
+												{{ row.price | number: '1.0-2' }} ₴
+											} @else {
+												?
+											}
+										</td>
+										<td class="py-2 text-right whitespace-nowrap">
+											<ng-container
+												[ngTemplateOutlet]="rowActions"
+												[ngTemplateOutletContext]="{
+													up: i
+														? () => moveUp('products', products(), i)
+														: null,
+													edit: () => editProduct(row.product),
+													remove: () => deleteProduct(row),
+												}"
+											/>
+										</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					}
+				}
+
+				@case ('shapes') {
+					@if (!shapes().length) {
+						<p class="text-sm" translate>Форм ще немає.</p>
+					} @else {
+						<table class="w-full table-fixed text-left text-sm">
+							<thead class="text-[var(--c-text-muted)]">
+								<tr>
+									<th class="truncate py-2 pr-3" translate>Назва</th>
+									<th class="truncate py-2 pr-3" translate>Категорія</th>
+									<th class="truncate py-2 pr-3" translate>Ціна</th>
+									<th class="truncate py-2 pr-3" translate>Мінімум</th>
+									<th class="w-[7.5rem] py-2">
+										<span class="sr-only" translate>Дії</span>
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								@for (shape of shapes(); track shape._id; let i = $index) {
+									<tr
+										class="border-t border-[var(--c-border)]"
+										[class.opacity-60]="!shape.active"
+									>
+										<td
+											class="py-2 pr-3 font-medium text-[var(--c-text-strong)]"
+										>
+											{{ shape.name }}
+										</td>
+										<td class="py-2 pr-3">
+											{{ categoryName(shape.categoryId) | t }}
+										</td>
+										<td class="py-2 pr-3 whitespace-nowrap">
+											{{ shape.price | number: '1.0-2' }} ₴ /
+											{{ unitLabels[shape.unit] | t }}
+										</td>
+										<td class="py-2 pr-3 whitespace-nowrap">
+											{{ shape.minQuantity | number: '1.0-2' }}
+											{{ unitLabels[shape.unit] | t }}
+										</td>
+										<td class="py-2 text-right whitespace-nowrap">
+											<ng-container
+												[ngTemplateOutlet]="rowActions"
+												[ngTemplateOutletContext]="{
+													up: i
+														? () => moveUp('shapes', shapes(), i)
+														: null,
+													edit: () => editShape(shape),
+													remove: () => deleteShape(shape),
+												}"
+											/>
+										</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					}
+				}
+
+				@case ('fillings') {
+					@if (!fillings().length) {
+						<p class="text-sm" translate>Начинок ще немає.</p>
+					} @else {
+						<table class="w-full table-fixed text-left text-sm">
+							<thead class="text-[var(--c-text-muted)]">
+								<tr>
+									<th class="truncate py-2 pr-3" translate>Назва</th>
+									<th class="truncate py-2 pr-3" translate>Доплата</th>
+									<th class="truncate py-2 pr-3" translate>Для форм</th>
+									<th class="w-[7.5rem] py-2">
+										<span class="sr-only" translate>Дії</span>
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								@for (filling of fillings(); track filling._id; let i = $index) {
+									<tr
+										class="border-t border-[var(--c-border)]"
+										[class.opacity-60]="!filling.active"
+									>
+										<td
+											class="py-2 pr-3 font-medium text-[var(--c-text-strong)]"
+										>
+											{{ filling.name }}
+										</td>
+										<td class="py-2 pr-3 whitespace-nowrap">
+											+{{ filling.price | number: '1.0-2' }} ₴ /
+											{{ 'од.' | t }}
+										</td>
+										<td class="py-2 pr-3">
+											{{ shapeNames(filling.shapeIds) | t }}
+										</td>
+										<td class="py-2 text-right whitespace-nowrap">
+											<ng-container
+												[ngTemplateOutlet]="rowActions"
+												[ngTemplateOutletContext]="{
+													up: i
+														? () => moveUp('fillings', fillings(), i)
+														: null,
+													edit: () => editFilling(filling),
+													remove: () => deleteFilling(filling),
+												}"
+											/>
+										</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					}
+				}
+			}
+		</div>
+	}
+</section>

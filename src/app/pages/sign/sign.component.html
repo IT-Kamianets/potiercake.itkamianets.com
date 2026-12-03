@@ -1,0 +1,23 @@
+<section class="app-container flex min-h-[60vh] items-center justify-center">
+	<div class="flex w-full max-w-md flex-col gap-4">
+		<div class="app-card text-center">
+			<button
+				class="app-btn app-btn--primary w-full"
+				type="button"
+				[disabled]="busy() || !auth.ready()"
+				(click)="signIn()"
+			>
+				<span class="material-symbols-outlined" aria-hidden="true">login</span>
+				<span translate>Увійти через Google</span>
+			</button>
+
+			@if (failed()) {
+				<p class="app-field__error mt-4" role="alert" translate>
+					Не вдалося увійти. Спробуйте ще раз.
+				</p>
+			}
+		</div>
+
+		<app-preferences />
+	</div>
+</section>

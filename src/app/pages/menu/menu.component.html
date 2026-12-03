@@ -1,0 +1,124 @@
+<section class="app-container">
+	@if (!menu.hasValue() && !menu.error()) {
+		<p translate>Завантаження…</p>
+	} @else if (menu.error()) {
+		<p class="app-field__error" role="alert" translate>
+			Не вдалося завантажити меню. Оновіть сторінку.
+		</p>
+	} @else if (!sections().length) {
+		<div class="app-card">
+			<p translate>Ми ще додаємо десерти в меню. А поки можете зібрати свій.</p>
+			<a class="app-btn mt-4" routerLink="/cart"
+				><span translate>Зібрати свій десерт</span></a
+			>
+		</div>
+	} @else {
+		@if (sections().length > 1) {
+			<nav class="flex flex-wrap gap-2" [attr.aria-label]="'Категорії меню' | t">
+				@for (section of sections(); track section.category?._id ?? 'other') {
+					<a
+						class="app-btn app-btn--small"
+						routerLink="/menu"
+						[fragment]="section.category?._id ?? 'other'"
+					>
+						@if (section.category) {
+							{{ section.category.name }}
+						} @else {
+							<span translate>Інше</span>
+						}
+					</a>
+				}
+			</nav>
+		}
+
+		@for (section of sections(); track section.category?._id ?? 'other') {
+			<section class="mt-8 scroll-mt-20 first:mt-0" [id]="section.category?._id ?? 'other'">
+				<h2 class="text-2xl font-semibold text-[var(--c-text-strong)]">
+					@if (section.category) {
+						{{ section.category.name }}
+					} @else {
+						<span translate>Інше</span>
+					}
+				</h2>
+				@if (section.category?.description; as description) {
+					<p class="mt-1 text-sm">{{ description }}</p>
+				}
+
+				<ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+					@for (entry of section.entries; track entry.product._id) {
+						<li class="app-card flex flex-col gap-3">
+							@if (entry.product.image || entry.shape.image; as image) {
+								<img
+									class="aspect-[4/3] w-full rounded-[var(--radius-card)] object-cover"
+									[src]="image"
+									[alt]="entry.orderItem.name"
+									loading="lazy"
+								/>
+							}
+							<div>
+								<h3 class="text-lg font-semibold text-[var(--c-text-strong)]">
+									{{ entry.orderItem.name }}
+								</h3>
+								<p class="text-sm text-[var(--c-text-muted)]">
+									{{ entry.orderItem.quantity | number: '1.0-2' }}
+									{{ unitLabels[entry.shape.unit] | t }}
+								</p>
+							</div>
+							@if (entry.product.description) {
+								<p class="text-sm leading-6">{{ entry.product.description }}</p>
+							}
+							<ul class="text-sm">
+								<li>
+									<span class="text-[var(--c-text-muted)]"
+										><span translate>Форма</span>:</span
+									>
+									{{ entry.shape.name }}
+								</li>
+								<li>
+									<span class="text-[var(--c-text-muted)]"
+										><span translate>Начинка</span>:</span
+									>
+									{{ entry.filling.name }}
+								</li>
+							</ul>
+							<div
+								class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-2"
+							>
+								<p class="text-lg font-semibold text-[var(--c-text-strong)]">
+									{{ entry.orderItem.total | number: '1.0-2' }} ₴
+								</p>
+								<button
+									class="app-btn app-btn--primary"
+									type="button"
+									[disabled]="cart.isFull()"
+									(click)="add(entry)"
+								>
+									<span class="material-symbols-outlined" aria-hidden="true"
+										>add_shopping_cart</span
+									>
+									<span translate>Додати</span>
+								</button>
+								@if (cart.isFull()) {
+									<p class="w-full text-sm text-[var(--c-text-muted)]" translate>
+										У замовленні може бути до 30 позицій.
+									</p>
+								}
+							</div>
+							@if (addedId() === entry.product._id) {
+								<p class="text-sm" role="status">
+									<span translate>Додано до кошика.</span>
+									<a
+										class="font-semibold text-[var(--c-primary)] underline"
+										routerLink="/cart"
+										translate
+										>Оформити</a
+									>
+								</p>
+							}
+						</li>
+					}
+				</ul>
+			</section>
+		}
+	}
+</section>

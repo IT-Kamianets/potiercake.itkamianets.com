@@ -1,0 +1,67 @@
+<section class="app-container flex max-w-2xl flex-col gap-6">
+	@if (sent()) {
+		<p class="app-card" role="status" translate>Дякуємо! Ми отримали ваше побажання.</p>
+	}
+
+	@if (auth.user()) {
+		<form class="app-card flex flex-col gap-4" novalidate (submit)="send($event)">
+			<fieldset class="app-tags">
+				<legend translate>Про що побажання</legend>
+				@for (topic of topics; track topic) {
+					<label class="app-tag">
+						<input type="radio" [value]="topic" [formField]="wishForm.topic" />
+						<span [translate]="topicLabels[topic]">{{ topicLabels[topic] | t }}</span>
+					</label>
+				}
+			</fieldset>
+
+			<label class="app-field">
+				<span translate>Телефон</span>
+				<input
+					type="tel"
+					autocomplete="tel"
+					placeholder="+380"
+					[formField]="wishForm.phone"
+				/>
+				@if (wishForm.phone().touched() && wishForm.phone().invalid()) {
+					<span class="app-field__error" translate>Вкажіть телефон</span>
+				}
+			</label>
+
+			<label class="app-field">
+				<span translate>Ваше побажання</span>
+				<textarea
+					[placeholder]="'Наприклад: торт з фісташкою та малиною, торт у формі серця' | t"
+					[formField]="wishForm.text"
+				></textarea>
+				@if (wishForm.text().touched() && wishForm.text().invalid()) {
+					<span class="app-field__error" translate>Опишіть своє побажання</span>
+				}
+			</label>
+
+			<button
+				class="app-btn app-btn--primary self-start"
+				type="submit"
+				[disabled]="wishForm().submitting()"
+			>
+				<span translate>Надіслати</span>
+			</button>
+
+			@if (failed()) {
+				<p class="app-field__error" role="alert" translate>
+					Не вдалося надіслати. Спробуйте ще раз.
+				</p>
+			}
+		</form>
+	} @else {
+		<div class="app-card">
+			<p class="text-sm" translate>Щоб надіслати побажання, увійдіть через Google.</p>
+			<a
+				class="app-btn app-btn--primary mt-4"
+				routerLink="/sign"
+				[queryParams]="{ returnUrl: '/wishes' }"
+				><span translate>Увійти</span></a
+			>
+		</div>
+	}
+</section>

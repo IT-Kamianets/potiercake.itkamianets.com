@@ -1,0 +1,229 @@
+:host {
+	display: block;
+	--landing-inset: clamp(16px, 6vw, 88px);
+	--hero-inset: 24px;
+	--hero-radius: 40px;
+	--section-radius: 24px;
+	--landing-heading: var(--ff-base);
+}
+
+.landing-wrap {
+	width: min(100% - 2 * var(--landing-inset), 1280px);
+	margin-inline: auto;
+}
+
+.hero {
+	display: grid;
+	grid-template-columns: 1fr 1.08fr;
+	align-items: center;
+	gap: clamp(24px, 4vw, 64px);
+	margin-block: 24px 40px;
+	padding: var(--hero-inset);
+	border-radius: var(--hero-radius);
+	background: var(--c-bg-tertiary);
+}
+
+.hero-copy {
+	padding-inline: clamp(0px, 2vw, 24px) 0;
+}
+
+.hero h1 {
+	color: var(--c-text-strong);
+	font-family: var(--landing-heading);
+	font-size: clamp(36px, 4.9vw, 74px);
+	font-weight: 650;
+	line-height: 1.04;
+	letter-spacing: -0.065em;
+}
+
+.hero h1 em {
+	display: block;
+	color: var(--c-primary);
+	font-style: normal;
+}
+
+.hero-description {
+	font-size: clamp(16px, 1.4vw, 20px);
+	line-height: 1.55;
+}
+
+.hero-photo {
+	aspect-ratio: 1.12;
+	border-radius: calc(var(--hero-radius) - var(--hero-inset));
+	background: var(--c-bg-secondary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) and (animation-range: cover) {
+		.hero-photo {
+			view-timeline-name: --landing-photo;
+		}
+
+		.hero-photo img {
+			animation: hero-photo-parallax linear both;
+			animation-timeline: --landing-photo;
+			animation-range: cover;
+		}
+
+		@keyframes hero-photo-parallax {
+			from {
+				object-position: 50% 78%;
+			}
+
+			to {
+				object-position: 50% 38%;
+			}
+		}
+	}
+}
+
+.section-title {
+	color: var(--c-text-strong);
+	font-family: var(--landing-heading);
+	font-size: clamp(32px, 4vw, 54px);
+	font-weight: 500;
+	line-height: 1.12;
+	letter-spacing: -0.04em;
+	text-wrap: balance;
+}
+
+.landing-action {
+	min-height: 48px;
+	border-radius: var(--section-radius);
+}
+
+.order-options {
+	padding-block: 16px 48px;
+}
+
+.option-card {
+	padding: 24px;
+	border: 1px solid var(--c-border);
+	border-radius: var(--section-radius);
+	background: var(--c-bg-tertiary);
+}
+
+.option-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	color: var(--c-text-strong);
+	font-weight: 650;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
+.option-link:hover {
+	text-decoration-thickness: 2px;
+}
+
+.order-steps {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 24px;
+	margin-top: 24px;
+	padding: 0;
+	list-style: none;
+	counter-reset: order-step;
+}
+
+.order-steps li {
+	counter-increment: order-step;
+	border-top: 1px solid var(--c-border);
+	padding-top: 16px;
+}
+
+.order-steps li::before {
+	content: counter(order-step, decimal-leading-zero);
+	color: var(--c-text-muted);
+	font-size: 14px;
+	font-variant-numeric: tabular-nums;
+}
+
+.order-steps p {
+	min-block-size: 3lh;
+}
+
+.portfolio {
+	padding: clamp(24px, 4vw, 48px);
+	border-radius: var(--section-radius);
+	background: var(--c-bg-tertiary);
+}
+
+.portfolio-title {
+	font-size: clamp(28px, 3vw, 42px);
+}
+
+:host-context(html[data-mode='dark']) {
+	--landing-heading: var(--ff-display);
+	--section-radius: 4px;
+
+	.hero {
+		gap: clamp(24px, 6vw, 88px);
+		margin-block: 0 56px;
+		padding: 40px 0 16px;
+		background: transparent;
+	}
+
+	.hero-copy {
+		padding: 32px 0;
+		border-block: 1px solid var(--c-border);
+	}
+
+	.hero h1 {
+		font-size: clamp(42px, 5.9vw, 92px);
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: -0.055em;
+	}
+
+	.hero h1 em {
+		font-style: italic;
+	}
+
+	.hero-photo {
+		aspect-ratio: 1.28;
+		border-radius: var(--section-radius);
+	}
+
+	.order-options {
+		padding-block: 48px;
+		background: var(--c-bg-tertiary);
+	}
+}
+
+@media (max-width: 900px) {
+	.order-steps {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 720px) {
+	:host {
+		--hero-inset: 16px;
+	}
+
+	.hero {
+		grid-template-columns: 1fr;
+	}
+
+	.hero-copy {
+		padding-inline: 0;
+	}
+
+	:host-context(html[data-mode='dark']) .hero {
+		margin-bottom: 24px;
+		padding-top: 24px;
+	}
+}
+
+@media (max-width: 480px) {
+	.order-steps {
+		grid-template-columns: 1fr;
+	}
+
+	.order-steps p {
+		min-block-size: 0;
+	}
+}

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="uk" data-design="L1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Potier Cake — варіанти головної сторінки</title>
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <aside class="picker" aria-label="Варіанти дизайну">
+    <strong>Potier Cake · дизайн</strong>
+    <nav aria-label="Світлі й темні варіанти">
+      <a href="?design=L1">L1 Фісташка</a><a href="?design=L2">L2 Шавлія</a><a href="?design=L3">L3 Олива</a>
+      <a href="?design=D1">D1 Хвоя</a><a href="?design=D2">D2 Ліс</a><a href="?design=D3">D3 Какао</a>
+    </nav>
+  </aside>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="#home">Potier Cake</a>
+      <nav class="nav" aria-label="Основна навігація">
+        <a href="https://potiercake.itkamianets.com/menu/">Меню</a>
+        <a href="https://potiercake.itkamianets.com/news/">Новини</a>
+        <a href="https://potiercake.itkamianets.com/wishes/">Побажання</a>
+        <a href="https://potiercake.itkamianets.com/orders/">Замовлення</a>
+      </nav>
+      <div class="utilities">
+        <a class="icon-button" aria-label="Кошик" href="https://potiercake.itkamianets.com/cart/"><span class="icon" aria-hidden="true">shopping_bag</span></a>
+        <a class="icon-button" aria-label="Увійти" href="https://potiercake.itkamianets.com/sign/"><span class="icon" aria-hidden="true">person</span></a>
+      </div>
+    </div>
+  </header>
+  <main id="home">
+    <section class="hero wrap" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="location">Кам’янець-Подільський</p>
+        <h1 id="title">Торти та десерти <em>на замовлення</em></h1>
+        <p>Готові десерти з меню або торт із вашою начинкою. Вартість видно одразу.</p>
+        <div class="actions">
+          <a class="button" href="https://potiercake.itkamianets.com/menu/">Переглянути меню</a>
+        </div>
+      </div>
+      <figure class="hero-photo">
+        <img src="cake.webp" alt="Кремовий торт з інжиром і ожиною на керамічній підставці" width="1000" height="1250">
+      </figure>
+    </section>
+    <section class="paths" aria-labelledby="paths-title">
+      <div class="wrap">
+        <h2 id="paths-title">Оберіть свій десерт</h2>
+        <div class="path-grid">
+          <article class="path">
+            <span class="icon" aria-hidden="true">cake</span>
+            <h3>Десерти з меню</h3>
+            <p>Перегляньте торти й десерти з уже підібраними начинками.</p>
+          </article>
+          <article class="path">
+            <span class="icon" aria-hidden="true">tune</span>
+            <h3>Торт за вашим смаком</h3>
+            <p>Оберіть форму, начинку й вагу.</p>
+            <a class="quiet" href="https://potiercake.itkamianets.com/cart/">Зібрати десерт <span class="icon" aria-hidden="true">arrow_forward</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="how wrap" aria-labelledby="how-title">
+      <h2 id="how-title">Як замовити торт</h2>
+      <ol>
+        <li><h3>Оберіть десерт</h3><p>Візьміть готовий варіант із меню або зберіть свій.</p></li>
+        <li><h3>Дізнайтеся вартість</h3><p>Перевірте ціну до надсилання замовлення.</p></li>
+        <li><h3>Подайте заявку</h3><p>Увійдіть через Google, вкажіть телефон і бажану дату.</p></li>
+        <li><h3>Уточніть деталі</h3><p>Ми зв’яжемося з вами, щоб підтвердити замовлення й остаточну ціну.</p></li>
+      </ol>
+    </section>
+    <section class="social wrap" aria-labelledby="social-title">
+      <div>
+        <h2 id="social-title">Наші роботи й новинки</h2>
+        <p>Торти, десерти й кенді-бари в нашому портфоліо. З питань співпраці з кав’ярнями пишіть у директ.</p>
+      </div>
+      <a class="button" href="https://www.instagram.com/potiercake/">Дивитися в Instagram <span class="icon" aria-hidden="true">arrow_forward</span></a>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap footer-inner">
+      <div><a class="wordmark" href="#home">Potier Cake</a><p>Торти та десерти ручної роботи на замовлення.</p></div>
+      <nav aria-label="Навігація у футері">
+        <a href="#home">Головна</a><a href="https://potiercake.itkamianets.com/menu/">Меню</a><a href="https://potiercake.itkamianets.com/news/">Новини</a>
+        <a href="https://potiercake.itkamianets.com/wishes/">Побажання</a><a href="https://potiercake.itkamianets.com/cart/">Кошик</a>
+        <a href="https://potiercake.itkamianets.com/orders/">Замовлення</a><a href="https://www.instagram.com/potiercake/">Instagram</a>
+      </nav>
+      <small>© 2026 Potier Cake. Усі права захищено.</small>
+    </div>
+  </footer>
+  <script>
+    const design = new URLSearchParams(location.search).get('design');
+    if (['L1', 'L2', 'L3', 'D1', 'D2', 'D3'].includes(design)) {
+      document.documentElement.dataset.design = design;
+    }
+    const selected = document.documentElement.dataset.design;
+    document.querySelector(`.picker a[href="?design=${selected}"]`).setAttribute('aria-current', 'page');
+  </script>
+</body>
+</html>

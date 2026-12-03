@@ -1,0 +1,353 @@
+<section class="app-container">
+	<div class="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(20rem,1fr)]">
+		<!-- Build a custom item -->
+		<div class="flex flex-col gap-4">
+			<h2 class="text-xl font-semibold text-[var(--c-text-strong)]" translate>
+				Зібрати свій десерт
+			</h2>
+			@if (loading()) {
+				<p class="app-card" translate>Завантаження…</p>
+			} @else if (loadFailed()) {
+				<p class="app-card app-field__error" role="alert" translate>
+					Не вдалося завантажити каталог. Оновіть сторінку.
+				</p>
+			} @else if (!shapes().length) {
+				<p class="app-card" translate>
+					Ми ще додаємо десерти в каталог. Зазирніть трохи згодом.
+				</p>
+			} @else {
+				<fieldset class="app-card">
+					<legend class="px-1 font-semibold text-[var(--c-text-strong)]" translate>
+						1. Оберіть форму
+					</legend>
+					<div class="mt-3 grid gap-3 sm:grid-cols-2">
+						@for (item of shapes(); track item._id) {
+							<button
+								class="flex flex-col items-start gap-1 rounded-[var(--radius-card)] border p-3 text-left"
+								[class]="
+									item._id === shapeId()
+										? 'border-[var(--c-primary)] bg-[var(--c-bg-primary)]'
+										: 'border-[var(--c-border)]'
+								"
+								type="button"
+								[attr.aria-pressed]="item._id === shapeId()"
+								(click)="selectShape(item)"
+							>
+								@if (item.image) {
+									<img
+										class="mb-2 aspect-[4/3] w-full rounded-[var(--radius)] object-cover"
+										[src]="item.image"
+										[alt]="item.name"
+										loading="lazy"
+									/>
+								}
+								<span class="font-semibold text-[var(--c-text-strong)]">{{
+									item.name
+								}}</span>
+								<span class="text-sm">
+									<span translate>від</span>
+									{{ item.price | number: '1.0-2' }} ₴ /
+									{{ unitLabels[item.unit] | t }}
+								</span>
+								@if (item.description) {
+									<span class="text-xs leading-5 text-[var(--c-text-muted)]">{{
+										item.description
+									}}</span>
+								}
+							</button>
+						}
+					</div>
+				</fieldset>
+
+				@if (shape(); as current) {
+					@if (fillings().length) {
+						<fieldset class="app-card">
+							<legend
+								class="px-1 font-semibold text-[var(--c-text-strong)]"
+								translate
+							>
+								2. Оберіть начинку
+							</legend>
+							<div class="mt-3 grid gap-3 sm:grid-cols-2">
+								@for (item of fillings(); track item._id) {
+									<button
+										class="flex flex-col items-start gap-1 rounded-[var(--radius-card)] border p-3 text-left"
+										[class]="
+											item._id === fillingId()
+												? 'border-[var(--c-primary)] bg-[var(--c-bg-primary)]'
+												: 'border-[var(--c-border)]'
+										"
+										type="button"
+										[attr.aria-pressed]="item._id === fillingId()"
+										(click)="selectFilling(item)"
+									>
+										@if (item.image) {
+											<img
+												class="mb-2 aspect-[4/3] w-full rounded-[var(--radius)] object-cover"
+												[src]="item.image"
+												[alt]="item.name"
+												loading="lazy"
+											/>
+										}
+										<span class="font-semibold text-[var(--c-text-strong)]">{{
+											item.name
+										}}</span>
+										@if (item.price) {
+											<span class="text-sm">
+												+{{ item.price | number: '1.0-2' }} ₴ /
+												{{ unitLabels[current.unit] | t }}
+											</span>
+										}
+										@if (item.description) {
+											<span
+												class="text-xs leading-5 text-[var(--c-text-muted)]"
+												>{{ item.description }}</span
+											>
+										}
+									</button>
+								}
+							</div>
+						</fieldset>
+					}
+
+					<div class="app-card">
+						<p class="font-semibold text-[var(--c-text-strong)]">
+							<span translate>3. Кількість</span>
+							({{ unitLabels[current.unit] | t }})
+						</p>
+						<div class="mt-3 flex items-center gap-3">
+							<button
+								class="app-btn"
+								type="button"
+								[attr.aria-label]="'Зменшити кількість' | t"
+								[disabled]="quantity() <= minQuantity()"
+								(click)="changeQuantity(-1)"
+							>
+								<span class="material-symbols-outlined" aria-hidden="true"
+									>remove</span
+								>
+							</button>
+							<output
+								class="min-w-20 text-center text-xl font-semibold text-[var(--c-text-strong)]"
+								aria-live="polite"
+							>
+								{{ quantity() | number: '1.0-2' }}
+								{{ unitLabels[current.unit] | t }}
+							</output>
+							<button
+								class="app-btn"
+								type="button"
+								[attr.aria-label]="'Збільшити кількість' | t"
+								(click)="changeQuantity(1)"
+							>
+								<span class="material-symbols-outlined" aria-hidden="true"
+									>add</span
+								>
+							</button>
+						</div>
+						<p class="mt-2 text-xs text-[var(--c-text-muted)]">
+							<span translate>Мінімум</span>:
+							{{ minQuantity() | number: '1.0-2' }}
+							{{ unitLabels[current.unit] | t }}
+						</p>
+					</div>
+
+					<div class="app-card flex flex-wrap items-center justify-between gap-3">
+						<p class="text-lg font-semibold text-[var(--c-text-strong)]">
+							{{ itemTotal() | number: '1.0-2' }} ₴
+						</p>
+						<button
+							class="app-btn app-btn--primary"
+							type="button"
+							[disabled]="cart.isFull()"
+							(click)="addToCart()"
+						>
+							<span class="material-symbols-outlined" aria-hidden="true"
+								>add_shopping_cart</span
+							>
+							<span translate>Додати до замовлення</span>
+						</button>
+						@if (cart.isFull()) {
+							<p class="w-full text-sm text-[var(--c-text-muted)]" translate>
+								У замовленні може бути до 30 позицій.
+							</p>
+						}
+					</div>
+				}
+			}
+		</div>
+
+		<!-- Order summary and checkout -->
+		<!-- Cart and checkout: first on mobile. -->
+		<aside
+			class="order-first flex flex-col gap-4 lg:order-none"
+			aria-labelledby="order-cart-title"
+		>
+			<div class="app-card">
+				<h2
+					id="order-cart-title"
+					class="text-lg font-semibold text-[var(--c-text-strong)]"
+					translate
+				>
+					Ваше замовлення
+				</h2>
+
+				@if (cart.items().length) {
+					<ul class="mt-3 flex flex-col gap-3">
+						@for (item of cart.items(); track $index) {
+							<li
+								class="flex items-start justify-between gap-3 border-b border-[var(--c-border)] pb-3"
+							>
+								<div class="min-w-0 text-sm">
+									<p class="font-semibold text-[var(--c-text-strong)]">
+										{{ item.name }},
+										{{ item.quantity | number: '1.0-2' }}
+										{{ unitLabels[item.unit] | t }}
+									</p>
+									@if (item.name !== item.shapeName) {
+										<p class="text-xs text-[var(--c-text-muted)]">
+											<span translate>Форма</span>: {{ item.shapeName }}
+										</p>
+									}
+									@if (item.fillingName) {
+										<p class="text-xs text-[var(--c-text-muted)]">
+											<span translate>Начинка</span>: {{ item.fillingName }}
+										</p>
+									}
+								</div>
+								<div class="flex shrink-0 items-center gap-2">
+									<span class="text-sm font-semibold"
+										>{{ item.total | number: '1.0-2' }} ₴</span
+									>
+									<button
+										class="app-btn app-btn--small"
+										type="button"
+										[attr.aria-label]="'Видалити позицію' | t"
+										(click)="cart.remove($index)"
+									>
+										<span class="material-symbols-outlined" aria-hidden="true"
+											>close</span
+										>
+									</button>
+								</div>
+							</li>
+						}
+					</ul>
+					<p
+						class="mt-3 flex justify-between text-lg font-semibold text-[var(--c-text-strong)]"
+					>
+						<span translate>Разом</span>
+						<span>{{ cart.total() | number: '1.0-2' }} ₴</span>
+					</p>
+					<p class="mt-1 text-xs text-[var(--c-text-muted)]" translate>
+						Вартість орієнтовна. Остаточну ціну ми підтвердимо після уточнення деталей.
+					</p>
+				} @else {
+					<p class="mt-3 text-sm" translate>Додайте десерт з меню або зберіть свій.</p>
+				}
+			</div>
+
+			@if (cart.items().length) {
+				@if (auth.user()) {
+					<form
+						class="app-card flex flex-col gap-4"
+						novalidate
+						(submit)="checkout($event)"
+					>
+						<h2 class="text-lg font-semibold text-[var(--c-text-strong)]" translate>
+							Оформлення
+						</h2>
+
+						<label class="app-field">
+							<span translate>Імʼя</span>
+							<input
+								type="text"
+								autocomplete="name"
+								[formField]="checkoutForm.name"
+							/>
+							@if (checkoutForm.name().touched() && checkoutForm.name().invalid()) {
+								<span class="app-field__error" translate>Вкажіть імʼя</span>
+							}
+						</label>
+
+						<label class="app-field">
+							<span translate>Телефон</span>
+							<input
+								type="tel"
+								autocomplete="tel"
+								placeholder="+380"
+								[formField]="checkoutForm.phone"
+							/>
+							@if (checkoutForm.phone().touched() && checkoutForm.phone().invalid()) {
+								<span class="app-field__error" translate>Вкажіть телефон</span>
+							}
+						</label>
+
+						<label class="app-field">
+							<span translate>Бажана дата</span>
+							<input type="date" [formField]="checkoutForm.date" />
+							@if (checkoutForm.date().touched() && checkoutForm.date().invalid()) {
+								<span class="app-field__error" translate
+									>Оберіть дату, не раніше завтрашньої</span
+								>
+							}
+						</label>
+
+						<fieldset class="app-tags">
+							<legend translate>Отримання</legend>
+							@for (delivery of deliveries; track delivery) {
+								<label class="app-tag">
+									<input
+										type="radio"
+										[value]="delivery"
+										[formField]="checkoutForm.delivery"
+									/>
+									<span [translate]="deliveryLabels[delivery]">{{
+										deliveryLabels[delivery] | t
+									}}</span>
+								</label>
+							}
+						</fieldset>
+
+						<label class="app-field">
+							<span translate>Коментар</span>
+							<textarea
+								[placeholder]="
+									'Напис на торті, побажання щодо декору, адреса доставки' | t
+								"
+								[formField]="checkoutForm.comment"
+							></textarea>
+						</label>
+
+						<button
+							class="app-btn app-btn--primary"
+							type="submit"
+							[disabled]="checkoutForm().submitting()"
+						>
+							<span translate>Надіслати замовлення</span>
+						</button>
+
+						@if (failed()) {
+							<p class="app-field__error" role="alert" translate>
+								Не вдалося надіслати замовлення. Спробуйте ще раз.
+							</p>
+						}
+					</form>
+				} @else {
+					<div class="app-card">
+						<p class="text-sm" translate>
+							Щоб надіслати замовлення, увійдіть через Google. Вибране збережеться.
+						</p>
+						<a
+							class="app-btn app-btn--primary mt-4"
+							routerLink="/sign"
+							[queryParams]="{ returnUrl: '/cart' }"
+						>
+							<span translate>Увійти</span>
+						</a>
+					</div>
+				}
+			}
+		</aside>
+	</div>
+</section>

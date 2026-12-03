@@ -1,0 +1,128 @@
+rules_version = '2';
+
+// Deploy with `npm run rules`.
+// Keep ADMIN emails in sync with `adminEmails` in src/environments/environment.prod.ts.
+service cloud.firestore {
+	match /databases/{database}/documents {
+		function signedIn() {
+			return request.auth != null;
+		}
+
+		function isAdmin() {
+			return signedIn()
+				&& request.auth.token.email_verified == true
+				&& request.auth.token.email in ['ceo@webart.work'];
+		}
+
+		function isOwner(uid) {
+			return signedIn() && request.auth.uid == uid;
+		}
+
+		function isShortString(value, max) {
+			return value is string && value.size() <= max;
+		}
+
+		// The app stores the account email in lower case.
+		function isOwnEmail(value) {
+			return value == request.auth.token.email.lower();
+		}
+
+		// Catalog: public read, admin write.
+		match /products/{productId} {
+			allow read: if true;
+			allow write: if isAdmin();
+		}
+
+		match /shapes/{shapeId} {
+			allow read: if true;
+			allow write: if isAdmin();
+		}
+
+		match /fillings/{fillingId} {
+			allow read: if true;
+			allow write: if isAdmin();
+		}
+
+		match /categories/{categoryId} {
+			allow read: if true;
+			allow write: if isAdmin();
+		}
+
+		// News: visitors read published articles only, the admin manages all.
+		match /articles/{articleId} {
+			allow read: if resource.data.published == true || isAdmin();
+			allow write: if isAdmin();
+		}
+
+		// Customer wishes: signed-in users send them, only the admin reads them.
+		match /wishes/{wishId} {
+			allow read, delete: if isAdmin();
+			allow create: if signedIn()
+				&& request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'phone', 'topic', 'text', 'createdAt'])
+				&& request.resource.data.uid == request.auth.uid
+				&& request.resource.data.topic in ['cake', 'taste', 'shape', 'other']
+				&& isShortString(request.resource.data.name, 120)
+				&& isOwnEmail(request.resource.data.email)
+				&& isShortString(request.resource.data.phone, 40)
+				&& request.resource.data.phone.size() > 0
+				&& isShortString(request.resource.data.text, 2000)
+				&& request.resource.data.text.size() > 0
+				&& request.resource.data.createdAt == request.time;
+			allow update: if false;
+		}
+
+		// Customer profile: the owner reads and writes it, the admin reads it.
+		match /users/{uid} {
+			allow read: if isOwner(uid) || isAdmin();
+			allow create, update: if isOwner(uid)
+				&& request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'updatedAt'])
+				&& isShortString(request.resource.data.name, 120)
+				&& isShortString(request.resource.data.phone, 40)
+				&& request.resource.data.updatedAt == request.time;
+			allow delete: if false;
+		}
+
+		// Orders: customers create their own and read them, the admin manages all.
+		match /orders/{orderId} {
+			allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+
+			allow create: if signedIn()
+				&& request.resource.data.keys().hasOnly([
+					'uid', 'email', 'name', 'phone', 'date', 'delivery', 'comment',
+					'items', 'total', 'status', 'createdAt', 'updatedAt'
+				])
+				&& request.resource.data.uid == request.auth.uid
+				&& request.resource.data.status == 'new'
+				&& isOwnEmail(request.resource.data.email)
+				&& isShortString(request.resource.data.name, 120)
+				&& request.resource.data.name.size() > 0
+				&& isShortString(request.resource.data.phone, 40)
+				&& request.resource.data.phone.size() > 0
+				&& request.resource.data.date is string
+				&& request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+				&& request.resource.data.delivery in ['pickup', 'delivery']
+				&& isShortString(request.resource.data.comment, 2000)
+				&& request.resource.data.items is list
+				&& request.resource.data.items.size() > 0
+				&& request.resource.data.items.size() <= 30
+				// The total is the customer's estimate; the admin confirms the real price.
+				&& request.resource.data.total is number
+				&& request.resource.data.total >= 0
+				&& request.resource.data.createdAt == request.time
+				&& request.resource.data.updatedAt == request.time;
+
+			// The admin changes status; a customer can only cancel an order that is still new.
+			allow update: if isAdmin()
+				|| (
+					signedIn()
+					&& resource.data.uid == request.auth.uid
+					&& resource.data.status == 'new'
+					&& request.resource.data.status == 'cancelled'
+					&& request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+					&& request.resource.data.updatedAt == request.time
+				);
+
+			allow delete: if isAdmin();
+		}
+	}
+}
