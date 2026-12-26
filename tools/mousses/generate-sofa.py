@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from sculpt import seal, smax, smin, write
+from sculpt import smax, smin, write
 
 STEP = float(sys.argv[1]) if len(sys.argv) > 1 else 0.35
 OUTPUT = Path(sys.argv[2] if len(sys.argv) > 2 else 'src/assets/mousses')
@@ -146,10 +146,7 @@ def sofa(p):
 
 
 def dessert(p):
-    x, y, z = p
-    d = sofa(p)
-    stamp = np.maximum(np.maximum(seal(x, y + 7), -d - 1.1), 17 - z)
-    return smax(smax(d, -stamp, 0.4), -z, 0.5)
+    return smax(sofa(p), -p[2], 0.5)
 
 
 def rosettes(p):
