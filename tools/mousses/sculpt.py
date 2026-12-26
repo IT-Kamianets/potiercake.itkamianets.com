@@ -39,25 +39,6 @@ def convex(points, rounding=0.4):
     return field
 
 
-def segment(x, y, a, b, r):
-    ax, ay, bx, by = *a, b[0] - a[0], b[1] - a[1]
-    t = np.clip(((x - ax) * bx + (y - ay) * by) / (bx * bx + by * by), 0, 1)
-    return np.hypot(x - ax - t * bx, y - ay - t * by) - r
-
-
-def seal(x, y):
-    """The letters PC, for Potier Cake, in a ring."""
-    d = np.abs(np.hypot(x, y) - 8.2) - 0.5
-    lean = x - 0.18 * y
-    stem = [(-4.6, -3.5), (-4.6, 3.3)]
-    bowl = [(-4.6, 3.3), (-2.4, 3.3), (-1.2, 2.7), (-0.8, 1.6), (-1.2, 0.5), (-2.4, -0.1), (-4.6, -0.1)]
-    c = [(3.3 + 2.5 * np.cos(t), -0.1 + 3.4 * np.sin(t)) for t in np.radians(np.linspace(48, 312, 13))]
-    for line in (stem, bowl, c):
-        for a, b in zip(line, line[1:]):
-            d = np.minimum(d, segment(lean, y, a, b, 0.62))
-    return d
-
-
 def sample(field, axes, block=8):
     """The field on a grid. Blocks that the surface cannot cross only get their centre value."""
     step = axes[0][1] - axes[0][0]
