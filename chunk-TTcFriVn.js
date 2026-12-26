@@ -1,0 +1,1 @@
+function a(e=0){let t=/* @__PURE__ */ new Date;return t.setDate(t.getDate()+e),[t.getFullYear(),String(t.getMonth()+1).padStart(2,`0`),String(t.getDate()).padStart(2,`0`)].join(`-`)}export{a as t};

@@ -1,0 +1,1 @@
+var r=[`new`,`confirmed`,`in_progress`,`ready`,`completed`,`cancelled`];var e={new:`Нове`,confirmed:`Підтверджене`,in_progress:`Готується`,ready:`Готове`,completed:`Виконане`,cancelled:`Скасоване`};var t={pickup:`Самовивіз`,delivery:`Доставка`};var o={kg:`кг`,piece:`шт`};export{t as i,o as n,r,e as t};

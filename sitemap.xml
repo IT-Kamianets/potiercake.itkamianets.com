@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+	<url>
+		<loc>https://potiercake.itkamianets.com</loc>
+		<image:image><image:loc>https://potiercake.itkamianets.com/seo/home.jpg</image:loc></image:image>
+	</url>
+	<url>
+		<loc>https://potiercake.itkamianets.com/cart/</loc>
+		<image:image><image:loc>https://potiercake.itkamianets.com/seo/cart.jpg</image:loc></image:image>
+	</url>
+	<url>
+		<loc>https://potiercake.itkamianets.com/menu/</loc>
+		<image:image><image:loc>https://potiercake.itkamianets.com/seo/menu.jpg</image:loc></image:image>
+	</url>
+	<url>
+		<loc>https://potiercake.itkamianets.com/mousses/</loc>
+		<image:image><image:loc>https://potiercake.itkamianets.com/seo/home.jpg</image:loc></image:image>
+	</url>
+	<url>
+		<loc>https://potiercake.itkamianets.com/news/</loc>
+		<image:image><image:loc>https://potiercake.itkamianets.com/seo/news.jpg</image:loc></image:image>
+	</url>
+	<url>
+		<loc>https://potiercake.itkamianets.com/wishes/</loc>
+		<image:image><image:loc>https://potiercake.itkamianets.com/seo/wishes.jpg</image:loc></image:image>
+	</url>
+</urlset>

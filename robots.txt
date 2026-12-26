@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://potiercake.itkamianets.com/sitemap.xml

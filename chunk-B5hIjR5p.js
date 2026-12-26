@@ -1,0 +1,1 @@
+import{D as k,L as te,O as kn,c as Ln,d as Pn,h as _,i as C,m as Vn,n as A,o as Hn,r as Ae,s as Ht,t as $t,u as P,w as g}from"./chunk-zPMS0PsZ.js";k(`firebase`,`13.4.0`,`app`);export{Ht as initializeApp};
