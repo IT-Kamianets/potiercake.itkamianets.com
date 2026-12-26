@@ -22,13 +22,43 @@ WIDTH = 104
 TOLERANCE = 0.03
 
 
+def local_matrix(node):
+    if 'matrix' in node:
+        return np.array(node['matrix'], float).reshape(4, 4).T  # stored by columns
+    x, y, z, w = node.get('rotation', (0, 0, 0, 1))
+    turn = np.array([
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+    ])
+    matrix = np.eye(4)
+    matrix[:3, :3] = turn * node.get('scale', (1, 1, 1))
+    matrix[:3, 3] = node.get('translation', (0, 0, 0))
+    return matrix
+
+
+def placed_meshes(info):
+    """Every mesh in the scene with its position, rotation and scale in the world."""
+    nodes = info['nodes']
+    queue = [(i, np.eye(4)) for i in info['scenes'][info.get('scene', 0)]['nodes']]
+    while queue:
+        index, parent = queue.pop()
+        world = parent @ local_matrix(nodes[index])
+        if 'mesh' in nodes[index]:
+            yield info['meshes'][nodes[index]['mesh']], world
+        queue += [(child, world) for child in nodes[index].get('children', [])]
+
+
 def read_glb(path):
     data = path.read_bytes()
     length = struct.unpack_from('<I', data, 12)[0]
     info = json.loads(data[20:20 + length])
     binary = 20 + length + 8
-    primitive = info['meshes'][0]['primitives'][0]
-    types = {5123: '<u2', 5125: '<u4', 5126: '<f4'}
+    found = [(primitive, world) for mesh, world in placed_meshes(info) for primitive in mesh['primitives']]
+    if len(found) != 1:
+        raise ValueError(f'{path}: expected one mesh, found {len(found)}. Join them first.')
+    primitive, world = found[0]
+    types = {5121: 'u1', 5123: '<u2', 5125: '<u4', 5126: '<f4'}
 
     def accessor(index, columns):
         a = info['accessors'][index]
@@ -39,7 +69,10 @@ def read_glb(path):
         stride = view.get('byteStride', columns * kind.itemsize)
         return np.ndarray((a['count'], columns), kind, data, start, (stride, kind.itemsize))
 
-    return accessor(primitive['attributes']['POSITION'], 3).astype(float), accessor(primitive['indices'], 1).reshape(-1, 3)
+    vertices = accessor(primitive['attributes']['POSITION'], 3) @ world[:3, :3].T + world[:3, 3]
+    triangles = accessor(primitive['indices'], 1).reshape(-1, 3)
+    # A mirrored model has its triangles inside out.
+    return vertices, triangles[:, ::-1] if np.linalg.det(world[:3, :3]) < 0 else triangles
 
 
 def corner_normals(v, t):
