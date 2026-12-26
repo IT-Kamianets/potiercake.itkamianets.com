@@ -42,6 +42,19 @@ export const routes: Routes = [
 		loadComponent: () => import('./pages/menu/menu.component').then((m) => m.MenuComponent),
 	},
 	{
+		path: 'mousses',
+		data: {
+			meta: {
+				...buildRouteMeta(companyProfile, '/mousses'),
+				title: 'Мусові десерти',
+				description:
+					'Мусові десерти Potier Cake у 3D: роздивіться форму з усіх боків та оберіть смак.',
+			},
+		},
+		loadComponent: () =>
+			import('./pages/mousses/mousses.component').then((m) => m.MoussesComponent),
+	},
+	{
 		path: 'cart',
 		data: {
 			meta: {
