@@ -16,29 +16,6 @@ def smin(a, b, k):
     return -smax(-a, -b, k)
 
 
-def unit(v):
-    return np.array(v, float) / np.linalg.norm(v)
-
-
-def convex(points, rounding=0.4):
-    """Distance field of the hull of `points`, with rounded edges."""
-    mesh = Manifold.hull_points(np.array(points, float)).to_mesh()
-    a, b, c = np.array(mesh.vert_properties, float)[:, :3][np.array(mesh.tri_verts)].transpose(1, 0, 2)
-    normals = np.cross(b - a, c - a)
-    normals /= np.linalg.norm(normals, axis=1, keepdims=True)
-    planes = np.column_stack([normals, -(normals * a).sum(1)])
-    planes = np.unique(planes.round(3), axis=0)
-
-    def field(p):
-        d = None
-        for a, b, c, w in planes.astype(np.float32):
-            e = p[0] * a + p[1] * b + p[2] * c + w
-            d = e if d is None else smax(d, e, rounding)
-        return d
-
-    return field
-
-
 def sample(field, axes, block=8):
     """The field on a grid. Blocks that the surface cannot cross only get their centre value."""
     step = axes[0][1] - axes[0][0]
@@ -127,6 +104,11 @@ def write(field, low, high, step, path, tolerance):
     length = np.linalg.norm(normals, axis=1, keepdims=True)
     normals = np.where(length > 0, normals / np.maximum(length, 1e-9), (0, 0, 1))
 
+    save(path, v, normals, t)
+
+
+def save(path, v, normals, t):
+    """Binary PLY with a normal for every vertex."""
     header = (
         'ply\nformat binary_little_endian 1.0\n'
         f'element vertex {len(v)}\n'

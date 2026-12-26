@@ -46,7 +46,6 @@ export const MOUSSES: Mousse[] = [
 		id: 'fox',
 		name: 'Fox',
 		model: '/mousses/fox.ply',
-		details: '/mousses/fox-details.ply',
 		onStone: true,
 		coarse: true,
 		flavors: [
