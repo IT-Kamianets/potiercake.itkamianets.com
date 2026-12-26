@@ -32,8 +32,12 @@ def read_glb(path):
 
     def accessor(index, columns):
         a = info['accessors'][index]
-        start = binary + info['bufferViews'][a['bufferView']].get('byteOffset', 0) + a.get('byteOffset', 0)
-        return np.frombuffer(data, types[a['componentType']], a['count'] * columns, start).reshape(-1, columns)
+        view = info['bufferViews'][a['bufferView']]
+        start = binary + view.get('byteOffset', 0) + a.get('byteOffset', 0)
+        kind = np.dtype(types[a['componentType']])
+        # Attributes can be interleaved: then a stride leads from one element to the next.
+        stride = view.get('byteStride', columns * kind.itemsize)
+        return np.ndarray((a['count'], columns), kind, data, start, (stride, kind.itemsize))
 
     return accessor(primitive['attributes']['POSITION'], 3).astype(float), accessor(primitive['indices'], 1).reshape(-1, 3)
 
