@@ -25,6 +25,7 @@ export class FooterComponent {
 		{ label: 'Новини', path: '/news' },
 		{ label: 'Побажання', path: '/wishes' },
 		{ label: 'Меню', path: '/menu' },
+		{ label: 'Мусові десерти', path: '/mousses' },
 	]);
 	protected readonly instagramUrl = environment.instagramUrl;
 	protected readonly companyDescription = this._translateService.translate(

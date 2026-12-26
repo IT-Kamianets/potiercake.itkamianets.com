@@ -1,0 +1,56 @@
+<section
+	class="relative h-[calc(100svh-8rem-2px)] min-h-[30rem] overflow-hidden text-[#20302a] transition-colors duration-500 motion-reduce:transition-none md:h-[calc(100svh-5rem-1px)]"
+	[style.background-color]="flavor().ground"
+	[attr.aria-labelledby]="mousse().id + '-name'"
+>
+	<canvas
+		#canvas
+		class="absolute inset-0 h-full w-full cursor-grab outline-offset-[-6px] focus-visible:outline-3 focus-visible:outline-[#20302a] active:cursor-grabbing"
+		role="img"
+		tabindex="0"
+		[attr.aria-label]="'3D-модель десерту. Повертайте стрілками вліво та вправо.' | t"
+		(keydown.arrowleft)="turn($event, -1)"
+		(keydown.arrowright)="turn($event, 1)"
+	></canvas>
+
+	<div class="pointer-events-none absolute top-5 left-4 sm:top-7 sm:left-8">
+		<h2
+			class="font-[family-name:var(--ff-display)] text-3xl md:text-4xl"
+			[id]="mousse().id + '-name'"
+		>
+			{{ mousse().name }}
+		</h2>
+		<p class="mt-1" translate>Потягніть, щоб повернути</p>
+	</div>
+
+	@if (status() !== 'ready') {
+		<p
+			class="pointer-events-none absolute inset-x-4 top-1/2 text-center"
+			[attr.role]="status() === 'error' ? 'alert' : null"
+		>
+			{{ (status() === 'error' ? 'Не вдалося показати 3D-модель.' : 'Завантаження…') | t }}
+		</p>
+	}
+
+	<div
+		class="absolute inset-x-0 bottom-5 flex flex-wrap justify-center gap-2 px-4"
+		role="group"
+		[attr.aria-label]="'Смак' | t"
+	>
+		@for (item of mousse().flavors; track item.label) {
+			<button
+				class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#20302a] bg-[#fffdf7] px-4 text-sm font-medium outline-offset-3 focus-visible:outline-3 focus-visible:outline-[#20302a] aria-pressed:bg-[#20302a] aria-pressed:text-[#fffdf7]"
+				type="button"
+				[attr.aria-pressed]="item === flavor()"
+				(click)="flavor.set(item)"
+			>
+				<span
+					class="size-4.5 rounded-full border border-white"
+					aria-hidden="true"
+					[style.background-color]="item.color"
+				></span>
+				<span [translate]="item.label">{{ item.label }}</span>
+			</button>
+		}
+	</div>
+</section>

@@ -51,6 +51,7 @@ export class NavService {
 			{ path: '/news', label: 'Новини', icon: 'newspaper' },
 			{ path: '/wishes', label: 'Побажання', icon: 'lightbulb' },
 			{ path: '/menu', label: 'Меню', icon: 'cake' },
+			{ path: '/mousses', label: 'Муси', icon: 'icecream' },
 		];
 	});
 }
